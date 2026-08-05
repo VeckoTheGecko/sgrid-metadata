@@ -259,7 +259,7 @@ def dummy_comodo_3d_ds() -> xr.Dataset:
         sgrid.FaceNodePadding("edge2", "node2", sgrid.Padding.LOW),
     )
 )
-@given(pst.sgrid.mappings)
+@given(pst.mappings)
 def test_edge_node_mapping_metadata_roundtrip(edge_node_padding):
     serialized = sgrid.dump_mappings(edge_node_padding)
     parsed = sgrid.load_mappings(serialized)
@@ -280,7 +280,7 @@ def test_load_dump_mappings(input_, expected):
 
 
 @example(grid2dmetadata)
-@given(pst.sgrid.grid2Dmetadata())
+@given(pst.grid2Dmetadata())
 def test_Grid2DMetadata_roundtrip(grid: sgrid.SGrid2DMetadata):  # noqa: N802
     attrs = grid.to_attrs()
     parsed = sgrid.SGrid2DMetadata.from_attrs(attrs)
@@ -288,14 +288,14 @@ def test_Grid2DMetadata_roundtrip(grid: sgrid.SGrid2DMetadata):  # noqa: N802
 
 
 @example(grid3dmetadata)
-@given(pst.sgrid.grid3Dmetadata())
+@given(pst.grid3Dmetadata())
 def test_Grid3DMetadata_roundtrip(grid: sgrid.SGrid3DMetadata):  # noqa: N802
     attrs = grid.to_attrs()
     parsed = sgrid.SGrid3DMetadata.from_attrs(attrs)
     assert parsed == grid
 
 
-@given(pst.sgrid.grid2Dmetadata(use_standard_names=True))
+@given(pst.grid2Dmetadata(use_standard_names=True))
 def test_grid2Dmetadata_standard_names(grid: sgrid.SGrid2DMetadata):  # noqa: N802
     assert grid.node_dimensions == ("node_dimension1", "node_dimension2")
     assert grid.face_dimensions[0].face == "face_dimension1"
@@ -310,7 +310,7 @@ def test_grid2Dmetadata_standard_names(grid: sgrid.SGrid2DMetadata):  # noqa: N8
         assert grid.vertical_dimensions[0].node == "vertical_dimensions_node"
 
 
-@given(pst.sgrid.grid3Dmetadata(use_standard_names=True))
+@given(pst.grid3Dmetadata(use_standard_names=True))
 def test_grid3Dmetadata_standard_names(grid: sgrid.SGrid3DMetadata):  # noqa: N802
     assert grid.node_dimensions == (
         "node_dimension1",
@@ -328,7 +328,7 @@ def test_grid3Dmetadata_standard_names(grid: sgrid.SGrid3DMetadata):  # noqa: N8
         )
 
 
-@given(pst.sgrid.grid_metadata)
+@given(pst.grid_metadata)
 def test_parse_grid_attrs(grid):
     attrs = grid.to_attrs()
     parsed = parse_grid_attrs(attrs)
@@ -598,7 +598,7 @@ def test_face_node_padding_to_diagram(
     assert lines == expected_lines
 
 
-@given(n=st.integers(min_value=1), padding=pst.sgrid.padding)
+@given(n=st.integers(min_value=1), padding=pst.padding)
 def test_dim_sizes_roundtrip(n, padding):
     n_faces = sgrid.get_n_nodes(n, padding)
     n_nodes = sgrid.get_n_faces(n_faces, padding)
