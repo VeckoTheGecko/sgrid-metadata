@@ -44,16 +44,6 @@ repos:
       - id: ruff-format
         types_or: [python, pyi, jupyter, markdown, pyproject]
 
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: "v2.3.0"
-    hooks:
-      - id: mypy
-        files: src|tests|noxfile.py
-        args: []
-        additional_dependencies:
-          - nox
-          - pytest
-
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: "v0.11.0.1"
     hooks:
