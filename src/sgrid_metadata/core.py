@@ -1,5 +1,4 @@
-"""
-Provides helpers and utils for working with SGrid conventions, as well as data objects
+"""Provides helpers and utils for working with SGrid conventions, as well as data objects
 useful for representing the SGRID metadata model in code.
 
 This code is best read alongside the SGrid conventions documentation:
@@ -16,7 +15,7 @@ import re
 from collections.abc import Callable, Hashable, Iterable
 from dataclasses import dataclass
 from textwrap import indent
-from typing import Any, Literal, Protocol, Self, cast, overload
+from typing import Literal, Protocol, Self, cast, overload
 
 import xarray as xr
 
@@ -74,8 +73,8 @@ class SGrid2DMetadata(_AttrsSerializable):
         topology_dimension: Literal[2],
         node_dimensions: tuple[Dim, Dim],
         face_dimensions: tuple[FaceNodePadding, FaceNodePadding],
-        node_coordinates: None | tuple[Dim, Dim] = None,
-        vertical_dimensions: None | tuple[FaceNodePadding] = None,
+        node_coordinates: tuple[Dim, Dim] | None = None,
+        vertical_dimensions: tuple[FaceNodePadding] | None = None,
     ):
         if cf_role != "grid_topology":
             raise ValueError(f"cf_role must be 'grid_topology', got {cf_role!r}")
@@ -88,14 +87,18 @@ class SGrid2DMetadata(_AttrsSerializable):
             and len(node_dimensions) == 2
             and all(isinstance(nd, str) for nd in node_dimensions)
         ):
-            raise ValueError("node_dimensions must be a tuple of 2 dimensions for a 2D grid")
+            raise ValueError(
+                "node_dimensions must be a tuple of 2 dimensions for a 2D grid"
+            )
 
         if not (
             isinstance(face_dimensions, tuple)
             and len(face_dimensions) == 2
             and all(isinstance(fd, FaceNodePadding) for fd in face_dimensions)
         ):
-            raise ValueError("face_dimensions must be a tuple of 2 FaceNodePadding for a 2D grid")
+            raise ValueError(
+                "face_dimensions must be a tuple of 2 FaceNodePadding for a 2D grid"
+            )
 
         if node_coordinates is not None:
             if not (
@@ -103,7 +106,9 @@ class SGrid2DMetadata(_AttrsSerializable):
                 and len(node_coordinates) == 2
                 and all(isinstance(nd, str) for nd in node_coordinates)
             ):
-                raise ValueError("node_coordinates must be a tuple of 2 dimensions for a 2D grid")
+                raise ValueError(
+                    "node_coordinates must be a tuple of 2 dimensions for a 2D grid"
+                )
 
         if vertical_dimensions is not None:
             if not (
@@ -111,7 +116,9 @@ class SGrid2DMetadata(_AttrsSerializable):
                 and len(vertical_dimensions) == 1
                 and isinstance(vertical_dimensions[0], FaceNodePadding)
             ):
-                raise ValueError("vertical_dimensions must be a tuple of 1 FaceNodePadding for a 2D grid")
+                raise ValueError(
+                    "vertical_dimensions must be a tuple of 1 FaceNodePadding for a 2D grid"
+                )
 
         # Required attributes
         self.cf_role = cf_role
@@ -140,7 +147,7 @@ class SGrid2DMetadata(_AttrsSerializable):
     def __str__(self) -> str:
         return _grid2d_to_ascii(self)
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: object) -> bool:
         if not isinstance(other, SGrid2DMetadata):
             return NotImplemented
         return self.to_attrs() == other.to_attrs()
@@ -151,13 +158,22 @@ class SGrid2DMetadata(_AttrsSerializable):
             return cls(
                 cf_role=attrs["cf_role"],
                 topology_dimension=attrs["topology_dimension"],
-                node_dimensions=cast(tuple[Dim, Dim], load_mappings(attrs["node_dimensions"])),
-                face_dimensions=cast(tuple[FaceNodePadding, FaceNodePadding], load_mappings(attrs["face_dimensions"])),
+                node_dimensions=cast(
+                    "tuple[Dim, Dim]", load_mappings(attrs["node_dimensions"])
+                ),
+                face_dimensions=cast(
+                    "tuple[FaceNodePadding, FaceNodePadding]",
+                    load_mappings(attrs["face_dimensions"]),
+                ),
                 node_coordinates=_maybe_load_mappings(attrs.get("node_coordinates")),
-                vertical_dimensions=_maybe_load_mappings(attrs.get("vertical_dimensions")),
+                vertical_dimensions=_maybe_load_mappings(
+                    attrs.get("vertical_dimensions")
+                ),
             )
         except Exception as e:
-            raise SGridParsingException(f"Failed to parse Grid2DMetadata from {attrs=!r}") from e
+            raise SGridParsingException(
+                f"Failed to parse Grid2DMetadata from {attrs=!r}"
+            ) from e
 
     def to_attrs(self) -> dict[str, str | int]:
         d: dict[str, str | int] = {
@@ -173,18 +189,19 @@ class SGrid2DMetadata(_AttrsSerializable):
         return d
 
     def rename(self, names_dict: dict[str, str]) -> Self:
-        return cast(Self, _metadata_rename(self, names_dict))
+        return cast("Self", _metadata_rename(self, names_dict))
 
     def get_value_by_id(self, id: str) -> Dim | Padding:
         """In the SGRID specification for 2D grids, different parts of the spec are identified by different "ID"s.
 
         Easily extract the value for a given ID.
 
-        Example
+        Example:
         -------
         # Get padding 2
         >>> get_name_from_id("type2")
         "low"
+
         """
         return _ID_FETCHERS_GRID2DMETADATA[id](self)
 
@@ -196,7 +213,7 @@ class SGrid3DMetadata(_AttrsSerializable):
         topology_dimension: Literal[3],
         node_dimensions: tuple[Dim, Dim, Dim],
         volume_dimensions: tuple[FaceNodePadding, FaceNodePadding, FaceNodePadding],
-        node_coordinates: None | tuple[Dim, Dim, Dim] = None,
+        node_coordinates: tuple[Dim, Dim, Dim] | None = None,
     ):
         if cf_role != "grid_topology":
             raise ValueError(f"cf_role must be 'grid_topology', got {cf_role!r}")
@@ -209,14 +226,18 @@ class SGrid3DMetadata(_AttrsSerializable):
             and len(node_dimensions) == 3
             and all(isinstance(nd, str) for nd in node_dimensions)
         ):
-            raise ValueError("node_dimensions must be a tuple of 3 dimensions for a 3D grid")
+            raise ValueError(
+                "node_dimensions must be a tuple of 3 dimensions for a 3D grid"
+            )
 
         if not (
             isinstance(volume_dimensions, tuple)
             and len(volume_dimensions) == 3
             and all(isinstance(fd, FaceNodePadding) for fd in volume_dimensions)
         ):
-            raise ValueError("face_dimensions must be a tuple of 2 FaceNodePadding for a 2D grid")
+            raise ValueError(
+                "face_dimensions must be a tuple of 2 FaceNodePadding for a 2D grid"
+            )
 
         if node_coordinates is not None:
             if not (
@@ -224,7 +245,9 @@ class SGrid3DMetadata(_AttrsSerializable):
                 and len(node_coordinates) == 3
                 and all(isinstance(nd, str) for nd in node_coordinates)
             ):
-                raise ValueError("node_coordinates must be a tuple of 3 dimensions for a 3D grid")
+                raise ValueError(
+                    "node_coordinates must be a tuple of 3 dimensions for a 3D grid"
+                )
 
         # Required attributes
         self.cf_role = cf_role
@@ -256,7 +279,7 @@ class SGrid3DMetadata(_AttrsSerializable):
     def __str__(self) -> str:
         return _grid3d_to_ascii(self)
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: object) -> bool:
         if not isinstance(other, SGrid3DMetadata):
             return NotImplemented
         return self.to_attrs() == other.to_attrs()
@@ -267,14 +290,19 @@ class SGrid3DMetadata(_AttrsSerializable):
             return cls(
                 cf_role=attrs["cf_role"],
                 topology_dimension=attrs["topology_dimension"],
-                node_dimensions=cast(tuple[Dim, Dim, Dim], load_mappings(attrs["node_dimensions"])),
+                node_dimensions=cast(
+                    "tuple[Dim, Dim, Dim]", load_mappings(attrs["node_dimensions"])
+                ),
                 volume_dimensions=cast(
-                    tuple[FaceNodePadding, FaceNodePadding, FaceNodePadding], load_mappings(attrs["volume_dimensions"])
+                    "tuple[FaceNodePadding, FaceNodePadding, FaceNodePadding]",
+                    load_mappings(attrs["volume_dimensions"]),
                 ),
                 node_coordinates=_maybe_load_mappings(attrs.get("node_coordinates")),
             )
         except Exception as e:
-            raise SGridParsingException(f"Failed to parse Grid3DMetadata from {attrs=!r}") from e
+            raise SGridParsingException(
+                f"Failed to parse Grid3DMetadata from {attrs=!r}"
+            ) from e
 
     def to_attrs(self) -> dict[str, str | int]:
         d: dict[str, str | int] = {
@@ -288,18 +316,19 @@ class SGrid3DMetadata(_AttrsSerializable):
         return d
 
     def rename(self, dims_dict: dict[str, str]) -> Self:
-        return cast(Self, _metadata_rename(self, dims_dict))
+        return cast("Self", _metadata_rename(self, dims_dict))
 
     def get_value_by_id(self, id: str) -> Dim | Padding:
         """In the SGRID specification for 3D grids, different parts of the spec are identified by different "ID"s.
 
         Easily extract the value for a given ID.
 
-        Example
+        Example:
         -------
         # Get padding 2
         >>> get_name_from_id("type2")
         "low"
+
         """
         return _ID_FETCHERS_GRID3DMETADATA[id](self)
 
@@ -351,7 +380,9 @@ class FaceNodePadding:
     def load(cls, s: str) -> Self:
         match = re.match(_RE_FACE_NODE_PADDING, s)
         if not match:
-            raise ValueError(f"String {s!r} does not match expected format for FaceNodePadding")
+            raise ValueError(
+                f"String {s!r} does not match expected format for FaceNodePadding"
+            )
         face = match.group(1)
         node = match.group(2)
         padding = Padding(match.group(3).lower())
@@ -412,10 +443,14 @@ def load_mappings(s: str) -> tuple[FaceNodePadding | Dim, ...]:
         try:
             parsed = FaceNodePadding.load(part)
         except ValueError as e:
-            e.add_note(f"Failed to parse part {part!r} from {s!r} as a dimension dimension padding string")
+            e.add_note(
+                f"Failed to parse part {part!r} from {s!r} as a dimension dimension padding string"
+            )
             try:
                 # Not a FaceNodePadding, assume it's just a Dim
-                assert ":" not in part, f"Part {part!r} from {s!r} not a valid dim (contains ':')"
+                assert ":" not in part, (
+                    f"Part {part!r} from {s!r} not a valid dim (contains ':')"
+                )
                 parsed = part
             except AssertionError as e2:
                 raise e2 from e
@@ -441,8 +476,6 @@ def _maybe_load_mappings(s):
 class SGridParsingException(Exception):
     """Exception raised when parsing SGrid attributes fails."""
 
-    pass
-
 
 def parse_grid_attrs(attrs: dict[str, Hashable]) -> SGrid2DMetadata | SGrid3DMetadata:
     grid: SGrid2DMetadata | SGrid3DMetadata
@@ -454,7 +487,9 @@ def parse_grid_attrs(attrs: dict[str, Hashable]) -> SGrid2DMetadata | SGrid3DMet
             grid = SGrid3DMetadata.from_attrs(attrs)
         except Exception as e2:
             e2.add_note("Failed to parse as 3D SGrid")
-            raise SGridParsingException("Failed to parse SGrid metadata as either 2D or 3D grid") from e2
+            raise SGridParsingException(
+                "Failed to parse SGrid metadata as either 2D or 3D grid"
+            ) from e2
     return grid
 
 
@@ -604,9 +639,13 @@ def _grid2d_to_ascii(grid: SGrid2DMetadata) -> str:
     ]
     if grid.vertical_dimensions:
         vd = grid.vertical_dimensions[0]
-        lines.append(f"  Z-axis:  face={vd.face!r}  node={vd.node!r}  padding={vd.padding.value}")
+        lines.append(
+            f"  Z-axis:  face={vd.face!r}  node={vd.node!r}  padding={vd.padding.value}"
+        )
     if grid.node_coordinates:
-        lines.append(f"  Coordinates: {grid.node_coordinates[0]}, {grid.node_coordinates[1]}")
+        lines.append(
+            f"  Coordinates: {grid.node_coordinates[0]}, {grid.node_coordinates[1]}"
+        )
 
     format_kwargs = dict(n1=nd[0], n2=nd[1], u=fd[0].face, v=fd[1].face)
 
@@ -614,7 +653,9 @@ def _grid2d_to_ascii(grid: SGrid2DMetadata) -> str:
         format_kwargs["w"] = grid.vertical_dimensions[0].node
         lines += indent(_TEXT_GRID2D_WITH_Z, "  ").format(**format_kwargs).split("\n")
     else:
-        lines += indent(_TEXT_GRID2D_WITHOUT_Z, "  ").format(**format_kwargs).split("\n")
+        lines += (
+            indent(_TEXT_GRID2D_WITHOUT_Z, "  ").format(**format_kwargs).split("\n")
+        )
 
     lines += ["", "  Axis padding:", ""]
     lines += _indent_lines(_face_node_padding_to_text(fd[0]))
@@ -653,7 +694,9 @@ def _grid3d_to_ascii(grid: SGrid3DMetadata) -> str:
     return "\n".join(lines)
 
 
-def _attach_sgrid_metadata(ds: xr.Dataset, grid: SGrid2DMetadata | SGrid3DMetadata) -> xr.Dataset:
+def _attach_sgrid_metadata(
+    ds: xr.Dataset, grid: SGrid2DMetadata | SGrid3DMetadata
+) -> xr.Dataset:
     """Copies the dataset and attaches the SGRID metadata in 'grid' variable. Modifies 'conventions' attribute."""
     ds = ds.copy()
     ds["grid"] = (
@@ -666,27 +709,34 @@ def _attach_sgrid_metadata(ds: xr.Dataset, grid: SGrid2DMetadata | SGrid3DMetada
 
 
 @overload
-def _metadata_rename(grid: SGrid2DMetadata, names_dict: dict[str, str]) -> SGrid2DMetadata: ...
+def _metadata_rename(
+    grid: SGrid2DMetadata, names_dict: dict[str, str]
+) -> SGrid2DMetadata: ...
 
 
 @overload
-def _metadata_rename(grid: SGrid3DMetadata, names_dict: dict[str, str]) -> SGrid3DMetadata: ...
+def _metadata_rename(
+    grid: SGrid3DMetadata, names_dict: dict[str, str]
+) -> SGrid3DMetadata: ...
 
 
 def _metadata_rename(grid, names_dict):
-    """
-    Renames dimensions and coordinates in SGrid metadata.
+    """Renames dimensions and coordinates in SGrid metadata.
 
     Similar in API to xr.Dataset.rename . Renames dimensions according to names_dict mapping
      of old dimension names to new dimension names.
     """
     names_dict = names_dict.copy()
-    assert len(names_dict) == len(set(names_dict.values())), "names_dict contains duplicate target dimension names"
+    assert len(names_dict) == len(set(names_dict.values())), (
+        "names_dict contains duplicate target dimension names"
+    )
 
     existing_names = _get_unique_names(grid)
     for name in names_dict.keys():
         if name not in existing_names:
-            raise ValueError(f"Name {name!r} not found in names defined in SGrid metadata {existing_names!r}")
+            raise ValueError(
+                f"Name {name!r} not found in names defined in SGrid metadata {existing_names!r}"
+            )
 
     for name in existing_names:
         if name not in names_dict:

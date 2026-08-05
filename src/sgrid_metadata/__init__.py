@@ -6,8 +6,6 @@ sgrid-metadata: SGRID metadata tooling.
 from __future__ import annotations
 
 from ._version import version as __version__
-
-
 from .accessor import SgridAccessor
 from .core import (
     FaceNodePadding,
@@ -27,10 +25,10 @@ __all__ = [
     "SGrid2DMetadata",
     "SGrid3DMetadata",
     "SgridAccessor",
+    "__version__",
     "_attach_sgrid_metadata",
     "dump_mappings",
     "get_n_faces",
     "get_n_nodes",
     "load_mappings",
-    "__version__",
 ]

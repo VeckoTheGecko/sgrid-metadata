@@ -12,21 +12,37 @@ from sgrid_metadata.accessor import get_dim_position
 from sgrid_metadata.core import _get_unique_names, parse_grid_attrs
 
 
-def create_example_grid2dmetadata(with_vertical_dimensions: bool, with_node_coordinates: bool):
+def create_example_grid2dmetadata(
+    with_vertical_dimensions: bool, with_node_coordinates: bool
+):
     vertical_dimensions = (
-        (sgrid.FaceNodePadding("vertical_dimensions_dim1", "vertical_dimensions_dim2", sgrid.Padding.LOW),)
+        (
+            sgrid.FaceNodePadding(
+                "vertical_dimensions_dim1",
+                "vertical_dimensions_dim2",
+                sgrid.Padding.LOW,
+            ),
+        )
         if with_vertical_dimensions
         else None
     )
-    node_coordinates = ("node_coordinates_var1", "node_coordinates_var2") if with_node_coordinates else None
+    node_coordinates = (
+        ("node_coordinates_var1", "node_coordinates_var2")
+        if with_node_coordinates
+        else None
+    )
 
     return sgrid.SGrid2DMetadata(
         cf_role="grid_topology",
         topology_dimension=2,
         node_dimensions=("node_dimension1", "node_dimension2"),
         face_dimensions=(
-            sgrid.FaceNodePadding("face_dimension1", "node_dimension1", sgrid.Padding.LOW),
-            sgrid.FaceNodePadding("face_dimension2", "node_dimension2", sgrid.Padding.LOW),
+            sgrid.FaceNodePadding(
+                "face_dimension1", "node_dimension1", sgrid.Padding.LOW
+            ),
+            sgrid.FaceNodePadding(
+                "face_dimension2", "node_dimension2", sgrid.Padding.LOW
+            ),
         ),
         node_coordinates=node_coordinates,
         vertical_dimensions=vertical_dimensions,
@@ -35,22 +51,32 @@ def create_example_grid2dmetadata(with_vertical_dimensions: bool, with_node_coor
 
 def create_example_grid3dmetadata(with_node_coordinates: bool):
     node_coordinates = (
-        ("node_coordinates_var1", "node_coordinates_var2", "node_coordinates_dim3") if with_node_coordinates else None
+        ("node_coordinates_var1", "node_coordinates_var2", "node_coordinates_dim3")
+        if with_node_coordinates
+        else None
     )
     return sgrid.SGrid3DMetadata(
         cf_role="grid_topology",
         topology_dimension=3,
         node_dimensions=("node_dimension1", "node_dimension2", "node_dimension3"),
         volume_dimensions=(
-            sgrid.FaceNodePadding("face_dimension1", "node_dimension1", sgrid.Padding.LOW),
-            sgrid.FaceNodePadding("face_dimension2", "node_dimension2", sgrid.Padding.LOW),
-            sgrid.FaceNodePadding("face_dimension3", "node_dimension3", sgrid.Padding.LOW),
+            sgrid.FaceNodePadding(
+                "face_dimension1", "node_dimension1", sgrid.Padding.LOW
+            ),
+            sgrid.FaceNodePadding(
+                "face_dimension2", "node_dimension2", sgrid.Padding.LOW
+            ),
+            sgrid.FaceNodePadding(
+                "face_dimension3", "node_dimension3", sgrid.Padding.LOW
+            ),
         ),
         node_coordinates=node_coordinates,
     )
 
 
-grid2dmetadata = create_example_grid2dmetadata(with_vertical_dimensions=True, with_node_coordinates=True)
+grid2dmetadata = create_example_grid2dmetadata(
+    with_vertical_dimensions=True, with_node_coordinates=True
+)
 grid3dmetadata = create_example_grid3dmetadata(with_node_coordinates=True)
 
 
@@ -74,13 +100,17 @@ grid3dmetadata = create_example_grid3dmetadata(with_node_coordinates=True)
         (grid3dmetadata, "type3", sgrid.Padding.LOW),
     ],
 )
-def test_get_value_by_id(sgrid_metadata: sgrid.SGrid2DMetadata | sgrid.SGrid3DMetadata, id, value):
+def test_get_value_by_id(
+    sgrid_metadata: sgrid.SGrid2DMetadata | sgrid.SGrid3DMetadata, id, value
+):
     assert sgrid_metadata.get_value_by_id(id) == value
 
 
 def test_get_dim_position_face_dims():
     """Face dimensions return 'face'."""
-    metadata = create_example_grid2dmetadata(with_vertical_dimensions=False, with_node_coordinates=False)
+    metadata = create_example_grid2dmetadata(
+        with_vertical_dimensions=False, with_node_coordinates=False
+    )
     # face_dimensions = (FaceNodePadding("face_dimension1", "node_dimension1", Padding.LOW), ...)
     assert get_dim_position(metadata, "face_dimension1") == "face"
     assert get_dim_position(metadata, "face_dimension2") == "face"
@@ -88,14 +118,18 @@ def test_get_dim_position_face_dims():
 
 def test_get_dim_position_node_dims():
     """Node dimensions return their Padding value."""
-    metadata = create_example_grid2dmetadata(with_vertical_dimensions=False, with_node_coordinates=False)
+    metadata = create_example_grid2dmetadata(
+        with_vertical_dimensions=False, with_node_coordinates=False
+    )
     assert get_dim_position(metadata, "node_dimension1") == sgrid.Padding.LOW
     assert get_dim_position(metadata, "node_dimension2") == sgrid.Padding.LOW
 
 
 def test_get_dim_position_vertical():
     """Vertical face and node dimensions are handled."""
-    metadata = create_example_grid2dmetadata(with_vertical_dimensions=True, with_node_coordinates=False)
+    metadata = create_example_grid2dmetadata(
+        with_vertical_dimensions=True, with_node_coordinates=False
+    )
     # vertical_dimensions = (FaceNodePadding("vertical_dimensions_dim1", "vertical_dimensions_dim2", Padding.LOW),)
     assert get_dim_position(metadata, "vertical_dimensions_dim1") == "face"
     assert get_dim_position(metadata, "vertical_dimensions_dim2") == sgrid.Padding.LOW
@@ -103,7 +137,9 @@ def test_get_dim_position_vertical():
 
 def test_get_dim_position_unknown_dim_raises():
     """Unknown dimensions raise ValueError."""
-    metadata = create_example_grid2dmetadata(with_vertical_dimensions=False, with_node_coordinates=False)
+    metadata = create_example_grid2dmetadata(
+        with_vertical_dimensions=False, with_node_coordinates=False
+    )
     with pytest.raises(ValueError, match="not a spatial SGRID dimension"):
         get_dim_position(metadata, "nonexistent_dim")
 
@@ -111,10 +147,11 @@ def test_get_dim_position_unknown_dim_raises():
 def dummy_sgrid_ds(grid: sgrid.SGrid2DMetadata | sgrid.SGrid3DMetadata) -> xr.Dataset:
     if isinstance(grid, sgrid.SGrid2DMetadata):
         return dummy_sgrid_2d_ds(grid)
-    elif isinstance(grid, sgrid.SGrid3DMetadata):
+    if isinstance(grid, sgrid.SGrid3DMetadata):
         return dummy_sgrid_3d_ds(grid)
-    else:
-        raise NotImplementedError(f"Cannot create dummy SGrid dataset for grid type {type(grid)}")
+    raise NotImplementedError(
+        f"Cannot create dummy SGrid dataset for grid type {type(grid)}"
+    )
 
 
 def dummy_sgrid_2d_ds(grid: sgrid.SGrid2DMetadata) -> xr.Dataset:
@@ -127,7 +164,12 @@ def dummy_sgrid_2d_ds(grid: sgrid.SGrid2DMetadata) -> xr.Dataset:
     if grid.vertical_dimensions is None:
         ds = ds.isel(ZC=0, ZG=0)
     else:
-        renamings.update({"ZC": grid.vertical_dimensions[0].face, "ZG": grid.vertical_dimensions[0].node})
+        renamings.update(
+            {
+                "ZC": grid.vertical_dimensions[0].face,
+                "ZG": grid.vertical_dimensions[0].node,
+            }
+        )
 
     for old, new in zip(["XG", "YG"], grid.node_dimensions, strict=True):
         renamings[old] = new
@@ -152,7 +194,9 @@ def dummy_sgrid_3d_ds(grid: sgrid.SGrid3DMetadata) -> xr.Dataset:
     for old, new in zip(["XG", "YG", "ZG"], grid.node_dimensions, strict=True):
         renamings[old] = new
 
-    for old, face_node_padding in zip(["XC", "YC", "ZC"], grid.volume_dimensions, strict=True):
+    for old, face_node_padding in zip(
+        ["XC", "YC", "ZC"], grid.volume_dimensions, strict=True
+    ):
         renamings[old] = face_node_padding.face
 
     ds = ds.rename_dims(renamings)
@@ -237,7 +281,7 @@ def test_load_dump_mappings(input_, expected):
 
 @example(grid2dmetadata)
 @given(pst.sgrid.grid2Dmetadata())
-def test_Grid2DMetadata_roundtrip(grid: sgrid.SGrid2DMetadata):
+def test_Grid2DMetadata_roundtrip(grid: sgrid.SGrid2DMetadata):  # noqa: N802
     attrs = grid.to_attrs()
     parsed = sgrid.SGrid2DMetadata.from_attrs(attrs)
     assert parsed == grid
@@ -245,32 +289,43 @@ def test_Grid2DMetadata_roundtrip(grid: sgrid.SGrid2DMetadata):
 
 @example(grid3dmetadata)
 @given(pst.sgrid.grid3Dmetadata())
-def test_Grid3DMetadata_roundtrip(grid: sgrid.SGrid3DMetadata):
+def test_Grid3DMetadata_roundtrip(grid: sgrid.SGrid3DMetadata):  # noqa: N802
     attrs = grid.to_attrs()
     parsed = sgrid.SGrid3DMetadata.from_attrs(attrs)
     assert parsed == grid
 
 
 @given(pst.sgrid.grid2Dmetadata(use_standard_names=True))
-def test_grid2Dmetadata_standard_names(grid: sgrid.SGrid2DMetadata):
+def test_grid2Dmetadata_standard_names(grid: sgrid.SGrid2DMetadata):  # noqa: N802
     assert grid.node_dimensions == ("node_dimension1", "node_dimension2")
     assert grid.face_dimensions[0].face == "face_dimension1"
     assert grid.face_dimensions[1].face == "face_dimension2"
     if grid.node_coordinates is not None:
-        assert grid.node_coordinates == ("node_coordinates_var1", "node_coordinates_var2")
+        assert grid.node_coordinates == (
+            "node_coordinates_var1",
+            "node_coordinates_var2",
+        )
     if grid.vertical_dimensions is not None:
         assert grid.vertical_dimensions[0].face == "vertical_dimensions_face"
         assert grid.vertical_dimensions[0].node == "vertical_dimensions_node"
 
 
 @given(pst.sgrid.grid3Dmetadata(use_standard_names=True))
-def test_grid3Dmetadata_standard_names(grid: sgrid.SGrid3DMetadata):
-    assert grid.node_dimensions == ("node_dimension1", "node_dimension2", "node_dimension3")
+def test_grid3Dmetadata_standard_names(grid: sgrid.SGrid3DMetadata):  # noqa: N802
+    assert grid.node_dimensions == (
+        "node_dimension1",
+        "node_dimension2",
+        "node_dimension3",
+    )
     assert grid.volume_dimensions[0].face == "face_dimension1"
     assert grid.volume_dimensions[1].face == "face_dimension2"
     assert grid.volume_dimensions[2].face == "face_dimension3"
     if grid.node_coordinates is not None:
-        assert grid.node_coordinates == ("node_coordinates_var1", "node_coordinates_var2", "node_coordinates_dim3")
+        assert grid.node_coordinates == (
+            "node_coordinates_var1",
+            "node_coordinates_var2",
+            "node_coordinates_dim3",
+        )
 
 
 @given(pst.sgrid.grid_metadata)
@@ -283,7 +338,9 @@ def test_parse_grid_attrs(grid):
 @pytest.mark.parametrize(
     "grid",
     [
-        create_example_grid2dmetadata(with_node_coordinates=i, with_vertical_dimensions=j)
+        create_example_grid2dmetadata(
+            with_node_coordinates=i, with_vertical_dimensions=j
+        )
         for i, j in itertools.product([False, True], [False, True])
     ]
     + [create_example_grid3dmetadata(with_node_coordinates=i) for i in [False, True]],
@@ -307,13 +364,18 @@ def test_rename_errors():
         "node_dimension1": "new_node_dimension",
         "node_dimension2": "new_node_dimension",
     }
-    with pytest.raises(AssertionError, match="names_dict contains duplicate target dimension names"):
+    with pytest.raises(
+        AssertionError, match="names_dict contains duplicate target dimension names"
+    ):
         grid.rename(names_dict)
     # Unexpected attribute in dims_dict
     names_dict = {
         "unexpected_dimension": "new_unexpected_dimension",
     }
-    with pytest.raises(ValueError, match="Name 'unexpected_dimension' not found in names defined in SGrid metadata"):
+    with pytest.raises(
+        ValueError,
+        match="Name 'unexpected_dimension' not found in names defined in SGrid metadata",
+    ):
         grid.rename(names_dict)
 
 
@@ -321,7 +383,9 @@ def test_rename_errors():
     ("metadata, expected"),
     [
         (
-            create_example_grid2dmetadata(with_vertical_dimensions=False, with_node_coordinates=False),
+            create_example_grid2dmetadata(
+                with_vertical_dimensions=False, with_node_coordinates=False
+            ),
             """Grid2DMetadata
   X-axis:  face='face_dimension1'  node='node_dimension1'  padding=low
   Y-axis:  face='face_dimension2'  node='node_dimension2'  padding=low
@@ -356,7 +420,9 @@ def test_rename_errors():
       0  0  1  1  2  2  3  3  4  4""",
         ),
         (
-            create_example_grid2dmetadata(with_vertical_dimensions=True, with_node_coordinates=True),
+            create_example_grid2dmetadata(
+                with_vertical_dimensions=True, with_node_coordinates=True
+            ),
             """Grid2DMetadata
   X-axis:  face='face_dimension1'  node='node_dimension1'  padding=low
   Y-axis:  face='face_dimension2'  node='node_dimension2'  padding=low
@@ -524,7 +590,9 @@ def test_grid_str(metadata, expected):
         ),
     ],
 )
-def test_face_node_padding_to_diagram(face_node_padding: sgrid.FaceNodePadding, expected_lines: list[str]):
+def test_face_node_padding_to_diagram(
+    face_node_padding: sgrid.FaceNodePadding, expected_lines: list[str]
+):
     actual = face_node_padding.to_diagram()
     lines = actual.split("\n")
     assert lines == expected_lines

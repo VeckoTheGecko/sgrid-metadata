@@ -5,8 +5,15 @@ from typing import Any, Literal, cast
 import xarray as xr
 
 from ._python import invert_non_unique_mapping
-
-from .core import FaceNodePadding, Padding, SGrid2DMetadata, SGrid3DMetadata, get_n_faces, get_n_nodes, parse_grid_attrs
+from .core import (
+    FaceNodePadding,
+    Padding,
+    SGrid2DMetadata,
+    SGrid3DMetadata,
+    get_n_faces,
+    get_n_nodes,
+    parse_grid_attrs,
+)
 
 
 @xr.register_dataset_accessor("sgrid")
@@ -70,14 +77,19 @@ class SgridAccessor:
         xr.Dataset
             A new dataset indexed along the requested dimensions with all paired face/node
             dimensions adjusted accordingly.
+
         """
         if indexers_kwargs != {}:
             if indexers is not None:
-                raise ValueError("Cannot provide both positional and keyword argument to .isel .")
+                raise ValueError(
+                    "Cannot provide both positional and keyword argument to .isel ."
+                )
             indexers = indexers_kwargs
 
         if indexers is None:
-            raise ValueError("Must provide indexers either as a positional argument or as keyword arguments.")
+            raise ValueError(
+                "Must provide indexers either as a positional argument or as keyword arguments."
+            )
 
         metadata = self.metadata
 
@@ -92,7 +104,9 @@ class SgridAccessor:
 
 
 def assert_metadata_ds_consistency(ds: xr.Dataset, metadata: SGrid2DMetadata):
-    vertical_dimensions: tuple[FaceNodePadding, ...] = metadata.vertical_dimensions or tuple()
+    vertical_dimensions: tuple[FaceNodePadding, ...] = (
+        metadata.vertical_dimensions or tuple()
+    )
 
     for obj in itertools.chain(metadata.face_dimensions, vertical_dimensions):
         face, node, padding = obj.face, obj.node, obj.padding
@@ -119,13 +133,15 @@ def assert_metadata_ds_consistency(ds: xr.Dataset, metadata: SGrid2DMetadata):
 class SGridDatasetInconsistency(Exception):
     """Attached metadata is not compatible with Xarray dataset"""
 
-    pass
 
-
-def _get_dim_to_axis_mapping(grid: SGrid2DMetadata) -> dict[str, Literal["X", "Y", "Z"]]:
+def _get_dim_to_axis_mapping(
+    grid: SGrid2DMetadata,
+) -> dict[str, Literal["X", "Y", "Z"]]:
     fnp_x = grid.face_dimensions[0]
     fnp_y = grid.face_dimensions[1]
-    fnp_z = grid.vertical_dimensions[0] if grid.vertical_dimensions is not None else None
+    fnp_z = (
+        grid.vertical_dimensions[0] if grid.vertical_dimensions is not None else None
+    )
 
     d = {
         fnp_x.node: "X",
@@ -135,7 +151,7 @@ def _get_dim_to_axis_mapping(grid: SGrid2DMetadata) -> dict[str, Literal["X", "Y
     }
     if fnp_z is not None:
         d.update({fnp_z.node: "Z", fnp_z.face: "Z"})
-    return cast(dict[str, Literal["X", "Y", "Z"]], d)
+    return cast("dict[str, Literal['X', 'Y', 'Z']]", d)
 
 
 def _get_axis_info(grid: SGrid2DMetadata) -> dict[str, tuple[FaceNodePadding, bool]]:
@@ -156,7 +172,9 @@ def get_dim_position(grid: SGrid2DMetadata, dim: str) -> "Literal['face'] | Padd
     """
     axis_info = _get_axis_info(grid)
     if dim not in axis_info:
-        raise ValueError(f"Dimension {dim!r} is not a spatial SGRID dimension in this grid.")
+        raise ValueError(
+            f"Dimension {dim!r} is not a spatial SGRID dimension in this grid."
+        )
     fnp, is_node = axis_info[dim]
     return fnp.padding if is_node else "face"
 
@@ -186,6 +204,7 @@ def _derive_paired_indexer(
         ``(normalized_user_indexer, paired_indexer)`` — the first element is the user's indexer
         after normalisation (unchanged for HIGH/LOW), the second is the derived indexer for the
         other side of the face-node pair.
+
     """
     if padding in (Padding.HIGH, Padding.LOW):
         return indexer, indexer
@@ -197,9 +216,13 @@ def _derive_paired_indexer(
             f"Got indexer {indexer!r}. Use a slice instead."
         )
     if indexer.step not in (None, 1):
-        raise ValueError(f"Slices with step != 1 are not supported for NONE/BOTH padding. Got step={indexer.step!r}.")
+        raise ValueError(
+            f"Slices with step != 1 are not supported for NONE/BOTH padding. Got step={indexer.step!r}."
+        )
     if dim_size is None:
-        raise ValueError("dim_size must be provided for NONE/BOTH padding to correctly handle slices.")
+        raise ValueError(
+            "dim_size must be provided for NONE/BOTH padding to correctly handle slices."
+        )
 
     # Normalise to non-negative absolute indices so the arithmetic below is unambiguous.
     abs_start, abs_stop, _ = indexer.indices(dim_size)
@@ -209,12 +232,18 @@ def _derive_paired_indexer(
 
     # Adjust stop: positive stops reference from the start of the array, so ±1 is needed.
     if stop is not None and stop > 0:
-        stop = get_n_faces(stop, padding=padding) if indexer_is_node else get_n_nodes(stop, padding=padding)
+        stop = (
+            get_n_faces(stop, padding=padding)
+            if indexer_is_node
+            else get_n_nodes(stop, padding=padding)
+        )
 
     return normalized_user_indexer, slice(start, stop)
 
 
-def _assert_not_indexing_along_same_axis(indexers: Mapping[Any, Any], metadata: SGrid2DMetadata) -> None:
+def _assert_not_indexing_along_same_axis(
+    indexers: Mapping[Any, Any], metadata: SGrid2DMetadata
+) -> None:
     dim_to_axis = _get_dim_to_axis_mapping(metadata)
     indexer_dim_to_axis = {dim: dim_to_axis.get(dim) for dim in indexers}
 

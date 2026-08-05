@@ -27,7 +27,7 @@ mappings = st.lists(face_node_padding | dimension_name).map(tuple)
 
 
 @st.composite
-def grid2Dmetadata(draw, use_standard_names=False) -> sgrid.SGrid2DMetadata:
+def grid2Dmetadata(draw, use_standard_names=False) -> sgrid.SGrid2DMetadata:  # noqa: N802
     names = [
         "node_dimension1",
         "node_dimension2",
@@ -40,7 +40,9 @@ def grid2Dmetadata(draw, use_standard_names=False) -> sgrid.SGrid2DMetadata:
     ]
     if not use_standard_names:
         names = draw(
-            st.lists(dimension_name, min_size=len(names), max_size=len(names), unique=True)
+            st.lists(
+                dimension_name, min_size=len(names), max_size=len(names), unique=True
+            )
             # Reserved, as 'grid' name is used in Parcels testing to store grid information
             .filter(lambda names: "grid" not in names)
         )
@@ -68,7 +70,11 @@ def grid2Dmetadata(draw, use_standard_names=False) -> sgrid.SGrid2DMetadata:
 
     if has_vertical_dimensions:
         vertical_dimensions = (
-            sgrid.FaceNodePadding(vertical_dimensions_face, vertical_dimensions_node, vertical_dimensions_padding),
+            sgrid.FaceNodePadding(
+                vertical_dimensions_face,
+                vertical_dimensions_node,
+                vertical_dimensions_padding,
+            ),
         )
     else:
         vertical_dimensions = None
@@ -87,7 +93,7 @@ def grid2Dmetadata(draw, use_standard_names=False) -> sgrid.SGrid2DMetadata:
 
 
 @st.composite
-def grid3Dmetadata(draw, use_standard_names=False) -> sgrid.SGrid3DMetadata:
+def grid3Dmetadata(draw, use_standard_names=False) -> sgrid.SGrid3DMetadata:  # noqa: N802
     names = [
         "node_dimension1",
         "node_dimension2",
@@ -101,7 +107,9 @@ def grid3Dmetadata(draw, use_standard_names=False) -> sgrid.SGrid3DMetadata:
     ]
     if not use_standard_names:
         names = draw(
-            st.lists(dimension_name, min_size=len(names), max_size=len(names), unique=True)
+            st.lists(
+                dimension_name, min_size=len(names), max_size=len(names), unique=True
+            )
             # Reserved, as 'grid' name is used in Parcels testing to store grid information
             .filter(lambda names: "grid" not in names)
         )
@@ -121,7 +129,11 @@ def grid3Dmetadata(draw, use_standard_names=False) -> sgrid.SGrid3DMetadata:
     has_node_coordinates = draw(st.booleans())
 
     if has_node_coordinates:
-        node_coordinates = (node_coordinates_var1, node_coordinates_var2, node_coordinates_dim3)
+        node_coordinates = (
+            node_coordinates_var1,
+            node_coordinates_var2,
+            node_coordinates_dim3,
+        )
     else:
         node_coordinates = None
 
