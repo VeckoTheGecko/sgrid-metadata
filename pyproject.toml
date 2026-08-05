@@ -28,7 +28,9 @@ classifiers = [
   "Typing :: Typed",
 ]
 dynamic = ["version"]
-dependencies = []
+dependencies = [
+    "xarray>=2025.6.1",
+]
 
 [project.urls]
 Homepage = "https://github.com/github.com/VeckoTheGecko/sgrid-metadata"
@@ -38,7 +40,7 @@ Changelog = "https://github.com/github.com/VeckoTheGecko/sgrid-metadata/releases
 
 
 [dependency-groups]
-test = ["pytest >=9", "pytest-cov >=7"]
+test = ["pytest >=9", "pytest-cov >=7", "hypothesis"]
 dev = [{ include-group = "test" }]
 docs = ["zensical>=0.0.20"]
 
