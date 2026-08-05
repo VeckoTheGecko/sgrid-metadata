@@ -1,0 +1,13 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: 2026.06.18-29-ga930c46
+_src_path: gh:scientific-python/cookie
+backend: hatch
+docs: zensical
+email: VeckoTheGecko@proton.me
+full_name: Nick Hodgskin
+license: MIT
+org: github.com/VeckoTheGecko
+project_name: sgrid-metadata
+project_short_description: SGRID metadata tooling.
+url: https://github.com/github.com/VeckoTheGecko/sgrid-metadata
+vcs: true
